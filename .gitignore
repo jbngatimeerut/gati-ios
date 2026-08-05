@@ -1,0 +1,22 @@
+# Xcode
+xcuserdata/
+*.xcuserstate
+DerivedData/
+*.xcscmblueprint
+*.xccheckout
+
+# Build products
+build/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Swift Package Manager (if ever used alongside Xcode's built-in resolution)
+.swiftpm/
+.build/
+
+# CocoaPods (not currently used, harmless to have ready)
+Pods/
+
+# OS
+.DS_Store
