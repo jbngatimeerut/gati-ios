@@ -280,7 +280,7 @@ struct OnboardReq: Codable {
     let brandName: String; let category: String; let subCategory: String; let about: String; let website: String
 }
 
-struct LeadReq: Codable { let name: String; let phone: String; let company: String; let interests: String? }
+struct LeadReq: Codable { let name: String; let phone: String; let company: String; let interests: String?; let campaignId: String? }
 
 // ===== Premium membership categories =====
 struct CategoryPermission: Codable, Identifiable {
@@ -307,21 +307,63 @@ struct SetCategoryPermissionReq: Codable { let enabled: Bool }
 struct SponsorshipTier: Codable, Identifiable {
     let id: String; let name: String; let priority: Int; let color: String; let active: Bool
 }
+struct SponsorMemberRef: Codable { let id: String; let slug: String; let name: String }
 struct Sponsor: Codable, Identifiable {
     let id: String; let name: String; let contact: String?; let memberId: String?
+    let member: SponsorMemberRef?
 }
+// Shared by every campaign shape the API returns — leadership listings never populate linkUrl/
+// linkIsProfile (only the public serve/named-sponsors endpoints compute those), and public
+// listings never populate sponsorId/chapterId, so every field beyond `id`/`title`/`slot`/`status`
+// is optional and simply comes back nil where the endpoint doesn't provide it.
 struct AdCampaign: Codable, Identifiable {
-    let id: String; let sponsorId: String; let tierId: String?; let slot: String
-    let title: String; let imageUrl: String?; let targetUrl: String; let status: String
+    let id: String; let sponsorId: String?; let tierId: String?; let slot: String
+    let title: String; let imageUrl: String?; let videoUrl: String?; let logoUrl: String?
+    let targetUrl: String?; let status: String
     let startsAt: String?; let endsAt: String?; let impressions: Int; let clicks: Int
     let sponsor: Sponsor?; let tier: SponsorshipTier?
+    let linkUrl: String?; let linkIsProfile: Bool?
 }
-struct SponsorGroup: Codable { let tier: String; let campaigns: [AdCampaign] }
+struct NamedSponsorLogo: Codable, Identifiable {
+    let id: String; let name: String; let logoUrl: String?; let tierName: String?
+    let linkUrl: String?; let linkIsProfile: Bool
+}
 
 struct CreateTierReq: Codable { let chapterId: String?; let name: String; let priority: Int; let color: String }
 struct UpdateTierReq: Codable { let name: String?; let priority: Int?; let color: String?; let active: Bool? }
 struct CreateSponsorReq: Codable { let name: String; let contact: String?; let memberId: String? }
 struct CreateCampaignReq: Codable {
     let tierId: String?; let chapterId: String?; let sponsorId: String; let slot: String
-    let title: String; let imageUrl: String?; let targetUrl: String; let startsAt: String?; let endsAt: String?
+    let title: String; let imageUrl: String?; let videoUrl: String?; let logoUrl: String?
+    let targetUrl: String?; let startsAt: String?; let endsAt: String?
 }
+struct ActivateCampaignReq: Codable { let startsAt: String; let endsAt: String }
+
+// ---- Signup invites (leadership -> a specific member, deadline-bound, no payment gateway) ----
+struct InviteMemberRef: Codable, Identifiable { let id: String; let name: String; let slug: String?; let company: String? }
+struct AdSignupInvite: Codable, Identifiable {
+    let id: String; let memberId: String; let tierId: String?; let deadline: String; let status: String
+    let campaignId: String?; let createdAt: String; let submittedAt: String?
+    let tier: SponsorshipTier?; let member: InviteMemberRef?
+}
+struct CreateInviteReq: Codable { let memberId: String; let tierId: String?; let deadline: String }
+struct SubmitSignupReq: Codable {
+    let slot: String; let title: String; let imageUrl: String?; let videoUrl: String?
+    let logoUrl: String?; let targetUrl: String?
+}
+
+// ---- Deals (self-reported closed business) + performance dashboards ----
+struct AdDeal: Codable, Identifiable { let id: String; let campaignId: String; let amountInr: Double; let note: String?; let createdAt: String }
+struct CreateDealReq: Codable { let amountInr: Double; let note: String? }
+struct AdCampaignStats: Codable, Identifiable {
+    let id: String; let title: String; let slot: String; let status: String; let tierName: String?
+    let imageUrl: String?; let videoUrl: String?; let logoUrl: String?
+    let startsAt: String?; let endsAt: String?; let daysRemaining: Int?
+    let impressions: Int; let clicks: Int; let ctr: Double
+    let leadsCount: Int; let dealsCount: Int; let dealsTotalInr: Double
+    let sponsorName: String?
+}
+struct AdsOverviewTotals: Codable {
+    let activeCampaigns: Int; let pendingApproval: Int; let impressions: Int; let clicks: Int; let leads: Int; let revenueInr: Double
+}
+struct AdsOverview: Codable { let totals: AdsOverviewTotals; let campaigns: [AdCampaignStats] }

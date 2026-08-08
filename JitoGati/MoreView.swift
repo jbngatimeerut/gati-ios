@@ -43,7 +43,7 @@ struct MoreView: View {
                         rowLink("Edit profile", "pencil.circle") { EditProfileView() }
                         rowLink("Messages", "bubble.left.and.bubble.right") { MessagesNavWrapper() }
                         rowLink("Refer & Setu", "hand.raised.fill") { GrowView(startTab: 1) }
-                        rowLink("Sponsors", "megaphone") { SponsorsView() }
+                        rowLink("My ads", "megaphone") { MyAdsView() }
                     }
 
                     if session.isLeader {

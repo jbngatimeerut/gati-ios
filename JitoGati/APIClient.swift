@@ -164,16 +164,37 @@ final class APIClient {
     }
 
     // ---- Ads & sponsorship ----
-    // Public: serving/tracking/sponsors need no auth — ads must render on public digital card pages too.
+    // Public: serving/tracking/named-sponsors need no auth — ads must render on public digital
+    // card pages, and named-sponsor logos on the pre-login screen, before any member is signed in.
     func serveAds(slot: String, chapterId: String? = nil) async throws -> [AdCampaign] {
         let path = "api/ads?slot=\(slot)" + (chapterId.map { "&chapterId=\($0)" } ?? "")
         return (try? dec.decode([AdCampaign].self, from: try await data(path))) ?? []
     }
-    func sponsorsPage() async throws -> [SponsorGroup] {
-        (try? dec.decode([SponsorGroup].self, from: try await data("api/ads/sponsors"))) ?? []
+    func namedSponsorLogos() async throws -> [NamedSponsorLogo] {
+        (try? dec.decode([NamedSponsorLogo].self, from: try await data("api/ads/named-sponsors"))) ?? []
     }
     func trackAdImpression(_ id: String) async throws { _ = try await data("api/ads/\(id)/impression", method: "POST") }
     func trackAdClick(_ id: String) async throws { _ = try await data("api/ads/\(id)/click", method: "POST") }
+
+    // ---- Member self-service: pending signup invite, submitting it, own dashboard, deals ----
+    func myAdInvite() async throws -> AdSignupInvite? {
+        try? dec.decode(AdSignupInvite.self, from: try await data("api/ads/me/invite", auth: true))
+    }
+    func submitAdSignup(inviteId: String, _ b: SubmitSignupReq) async throws {
+        _ = try await data("api/ads/me/invite/\(inviteId)/submit", method: "POST", jsonBody: try enc.encode(b), auth: true)
+    }
+    func myAdCampaigns() async throws -> [AdCampaignStats] {
+        (try? dec.decode([AdCampaignStats].self, from: try await data("api/ads/me/campaigns", auth: true))) ?? []
+    }
+    func myAdDeals(campaignId: String) async throws -> [AdDeal] {
+        (try? dec.decode([AdDeal].self, from: try await data("api/ads/me/campaigns/\(campaignId)/deals", auth: true))) ?? []
+    }
+    func addAdDeal(campaignId: String, _ b: CreateDealReq) async throws {
+        _ = try await data("api/ads/me/campaigns/\(campaignId)/deals", method: "POST", jsonBody: try enc.encode(b), auth: true)
+    }
+    func uploadAdMedia(_ fileData: Data, filename: String, mime: String) async throws -> (url: String, kind: String) {
+        try await uploadMedia(fileData, filename: filename, mime: mime, endpoint: "api/ads/me/upload")
+    }
 
     // Leadership (CONVENER / CO_CONVENER / TECHNOLOGY_COORDINATOR only)
     func adTiers(chapterId: String? = nil) async throws -> [SponsorshipTier] {
@@ -196,12 +217,24 @@ final class APIClient {
         return (try? dec.decode([AdCampaign].self, from: try await data(path, auth: true))) ?? []
     }
     func createAdCampaign(_ b: CreateCampaignReq) async throws { _ = try await data("api/ads/manage/campaigns", method: "POST", jsonBody: try enc.encode(b), auth: true) }
-    func approveAdCampaign(_ id: String) async throws { _ = try await data("api/ads/manage/campaigns/\(id)/approve", method: "POST", auth: true) }
+    // No payment gateway: this is where leadership confirms the offline payment and commits to a run window.
+    func activateAdCampaign(_ id: String, startsAt: String, endsAt: String) async throws {
+        _ = try await data("api/ads/manage/campaigns/\(id)/activate", method: "POST", jsonBody: try enc.encode(ActivateCampaignReq(startsAt: startsAt, endsAt: endsAt)), auth: true)
+    }
     func pauseAdCampaign(_ id: String) async throws { _ = try await data("api/ads/manage/campaigns/\(id)/pause", method: "POST", auth: true) }
     func resumeAdCampaign(_ id: String) async throws { _ = try await data("api/ads/manage/campaigns/\(id)/resume", method: "POST", auth: true) }
     func deleteAdCampaign(_ id: String) async throws { _ = try await data("api/ads/manage/campaigns/\(id)", method: "DELETE", auth: true) }
-    func uploadAdCreative(_ imageData: Data, filename: String = "ad.jpg") async throws -> String {
-        try await uploadData(imageData, filename: filename, mime: "application/octet-stream", endpoint: "api/ads/manage/upload")
+    func uploadAdCreative(_ fileData: Data, filename: String, mime: String) async throws -> (url: String, kind: String) {
+        try await uploadMedia(fileData, filename: filename, mime: mime, endpoint: "api/ads/manage/upload")
+    }
+
+    func adInvites(status: String? = nil) async throws -> [AdSignupInvite] {
+        let path = "api/ads/manage/invites" + (status.map { "?status=\($0)" } ?? "")
+        return (try? dec.decode([AdSignupInvite].self, from: try await data(path, auth: true))) ?? []
+    }
+    func createAdInvite(_ b: CreateInviteReq) async throws { _ = try await data("api/ads/manage/invites", method: "POST", jsonBody: try enc.encode(b), auth: true) }
+    func adsOverview() async throws -> AdsOverview? {
+        try? dec.decode(AdsOverview.self, from: try await data("api/ads/manage/overview", auth: true))
     }
 
     // ---- Announcements ----
@@ -252,8 +285,7 @@ final class APIClient {
     func deleteThread(memberId: String) async throws {
         _ = try await data("api/messages/with/\(memberId)", method: "DELETE", auth: true)
     }
-    // Multipart upload -> returns the stored URL ("/api/uploads/..")
-    func uploadData(_ fileData: Data, filename: String, mime: String, endpoint: String = "api/members/upload") async throws -> String {
+    private func multipartUpload(_ fileData: Data, filename: String, mime: String, endpoint: String) async throws -> Data {
         let boundary = "Boundary-\(UUID().uuidString)"
         let crlf = "\r\n"
         var req = URLRequest(url: URL(string: AppConfig.apiBase + endpoint)!)
@@ -268,8 +300,18 @@ final class APIClient {
         body.append("\(crlf)--\(boundary)--\(crlf)".data(using: .utf8)!)
         req.httpBody = body
         let (respData, _) = try await URLSession.shared.data(for: req)
+        return respData
+    }
+    // Multipart upload -> returns the stored URL ("/api/uploads/..")
+    func uploadData(_ fileData: Data, filename: String, mime: String, endpoint: String = "api/members/upload") async throws -> String {
         struct UploadResp: Codable { let url: String }
-        return try dec.decode(UploadResp.self, from: respData).url
+        return try dec.decode(UploadResp.self, from: try await multipartUpload(fileData, filename: filename, mime: mime, endpoint: endpoint)).url
+    }
+    // Same, but for endpoints that sniff image-vs-video (ad creatives) and report which they stored.
+    func uploadMedia(_ fileData: Data, filename: String, mime: String, endpoint: String) async throws -> (url: String, kind: String) {
+        struct UploadResp: Codable { let url: String; let kind: String }
+        let r = try dec.decode(UploadResp.self, from: try await multipartUpload(fileData, filename: filename, mime: mime, endpoint: endpoint))
+        return (r.url, r.kind)
     }
 
     // ---- Leadership tools ----
@@ -320,8 +362,8 @@ final class APIClient {
         _ = try await data("api/meetings", method: "POST", jsonBody: try enc.encode(Req(chapterId: chapterId, title: title, location: location, startsAt: startsAt, type: "INTERNAL", category: category.rawValue)), auth: true)
     }
 
-    func requestCallback(slug: String, name: String, phone: String, company: String, interests: [String] = []) async throws {
-        let req = LeadReq(name: name, phone: phone, company: company, interests: interests.isEmpty ? nil : interests.joined(separator: ","))
+    func requestCallback(slug: String, name: String, phone: String, company: String, interests: [String] = [], campaignId: String? = nil) async throws {
+        let req = LeadReq(name: name, phone: phone, company: company, interests: interests.isEmpty ? nil : interests.joined(separator: ","), campaignId: campaignId)
         _ = try await data("api/m/\(slug)/lead", method: "POST", jsonBody: try enc.encode(req))
     }
 }

@@ -11,6 +11,7 @@ struct RootTabView: View {
     @State private var dues: [PaymentDue] = []
     @State private var isCompact = false
     @State private var dismissedGraceDueIds: Set<String> = []
+    @State private var pendingAdInvite: AdSignupInvite?
 
     // Hard-blocks only when there's no deadline at all (today's existing immediate-block
     // behavior) or the deadline has already passed. A future deadline is a grace period —
@@ -53,6 +54,8 @@ struct RootTabView: View {
             }
         )
         .task { await poll() }
+        .task { await loadAdInvite() }
+        .onReceive(NotificationCenter.default.publisher(for: .openAdSignup)) { _ in Task { await loadAdInvite() } }
         .fullScreenCover(item: Binding<PaymentDue?>(get: { openDue }, set: { _ in })) { due in
             PaymentBlockerView(due: due, onChange: { Task { await loadDues() } })
         }
@@ -60,6 +63,7 @@ struct RootTabView: View {
             PaymentBlockerView(due: due, onChange: { Task { await loadDues() } }, dismissible: true)
                 .onDisappear { dismissedGraceDueIds.insert(due.id) }
         }
+        .sheet(item: $pendingAdInvite) { invite in AdSignupSheet(invite: invite) }
         } // ZStack
     } // body
 
@@ -129,6 +133,9 @@ struct RootTabView: View {
     }
     private func poll() async {
         while !Task.isCancelled { await loadDues(); try? await Task.sleep(nanoseconds: 15_000_000_000) }
+    }
+    private func loadAdInvite() async {
+        pendingAdInvite = try? await session.api.myAdInvite()
     }
 }
 

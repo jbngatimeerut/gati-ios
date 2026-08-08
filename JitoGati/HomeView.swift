@@ -47,6 +47,10 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     topBar
                     if !searchActive { greeting }
+                    // Named-sponsor banner only — AdsService.serveAds treats "HOME_TOP" as a
+                    // synthetic slot covering every live named-sponsorship campaign regardless of
+                    // its own placement, so community-spotlight ads never show here.
+                    AdCardView(slot: "HOME_TOP", chapterId: session.member?.chapterId)
                     realSearchBar
                     categoryChips
                     if searchActive {

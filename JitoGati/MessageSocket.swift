@@ -138,6 +138,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         content.title = n.title
         content.body = n.body ?? ""
         content.sound = .default
+        content.userInfo = ["type": n.type]
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: n.id, content: content, trigger: nil))
     }
 
@@ -151,6 +152,9 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
         if response.actionIdentifier == MeetingReminderScheduler.snoozeAction {
             MeetingReminderScheduler.handleSnooze(originalRequest: response.notification.request)
+        }
+        if response.notification.request.content.userInfo["type"] as? String == "AD_SIGNUP_INVITE" {
+            NotificationCenter.default.post(name: .openAdSignup, object: nil)
         }
         completionHandler()
     }

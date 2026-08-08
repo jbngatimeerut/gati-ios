@@ -32,6 +32,7 @@ struct LoginView: View {
                 VStack(spacing: 0) {
                     Spacer().frame(height: 50)
                     header
+                    SponsorLogoStrip()
                     if challengeId == nil { signInCard } else { otpCard }
                     footer
                     Spacer().frame(height: 30)

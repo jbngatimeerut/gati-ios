@@ -3,6 +3,9 @@ import SwiftUI
 struct MemberProfileView: View {
     @EnvironmentObject var session: Session
     let slug: String
+    // Set when this profile was opened via an ad's "Connect" CTA, so a submitted lead is
+    // attributed back to that campaign.
+    var campaignId: String? = nil
     @State private var card: CardProfile?
     @State private var selected: IdURL?
     @State private var isLoading = true
@@ -159,7 +162,7 @@ struct MemberProfileView: View {
             }
 
             // Request a callback
-            LeadCallbackForm(slug: slug, ownerName: card?.name, specialties: specialties)
+            LeadCallbackForm(slug: slug, ownerName: card?.name, specialties: specialties, campaignId: campaignId)
 
             Color.clear.frame(height: 100)
         }
@@ -217,6 +220,7 @@ struct LeadCallbackForm: View {
     let slug: String
     let ownerName: String?
     var specialties: [String] = []
+    var campaignId: String? = nil
 
     @State private var cbName = ""
     @State private var cbPhone = ""
@@ -312,7 +316,7 @@ struct LeadCallbackForm: View {
         cbBusy = true; cbMsg = nil
         Task { @MainActor in
             do {
-                try await session.api.requestCallback(slug: slug, name: cbName, phone: cbPhone, company: cbCompany, interests: Array(selectedInterests))
+                try await session.api.requestCallback(slug: slug, name: cbName, phone: cbPhone, company: cbCompany, interests: Array(selectedInterests), campaignId: campaignId)
                 cbMsg = "Callback requested ✓"; cbName = ""; cbPhone = ""; cbCompany = ""; selectedInterests = []
             }
             catch { cbMsg = "Could not submit — try again." }
