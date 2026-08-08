@@ -43,6 +43,7 @@ struct MoreView: View {
                         rowLink("Edit profile", "pencil.circle") { EditProfileView() }
                         rowLink("Messages", "bubble.left.and.bubble.right") { MessagesNavWrapper() }
                         rowLink("Refer & Setu", "hand.raised.fill") { GrowView(startTab: 1) }
+                        rowLink("Sponsors", "megaphone") { SponsorsView() }
                     }
 
                     if session.isLeader {
@@ -57,6 +58,7 @@ struct MoreView: View {
                             rowLink("Login activity", "chart.line.uptrend.xyaxis") { LoginActivityView() }
                             if session.isCategoryManager {
                                 rowLink("Premium categories", "crown.fill") { PremiumCategoriesView() }
+                                rowLink("Ads & sponsors", "megaphone.fill") { AdsAdminView() }
                             }
                         }
                     }

@@ -15,6 +15,9 @@
 		F3A4B5C6D7E8F9A0B1C2D3E4 /* KeychainToken.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4B5C6D7E8F9A0B1C2D3E4F5 /* KeychainToken.swift */; };
 		7F53EA228DCE4ACD99536111 /* SecurityCrypto.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5A52CA7D02A4F94B999CB79 /* SecurityCrypto.swift */; };
 		345ABDD6CD10464580A66B41 /* ScreenCaptureGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 859ED7C456524549A8D972C2 /* ScreenCaptureGuard.swift */; };
+		207637F8E7F1498E9F01154D /* AdsAdminView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9F142D7F19C40AA9D979250 /* AdsAdminView.swift */; };
+		3BF25F165B38451DBC892B4D /* AdCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C0C67C64D1243B5B86D0EE3 /* AdCardView.swift */; };
+		EB1015B219784C689D902741 /* SponsorsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35A5B3241499406981784ED7 /* SponsorsView.swift */; };
 		9F8E7D6C5B4A3928170615F4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8F7E6D5C4B3A2918071605F3 /* Assets.xcassets */; };
 		03F1A5A1F878B5E1D1BCF8AF /* AttendanceViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 058A03E383891F01D8C98F79 /* AttendanceViews.swift */; };
 		107398223BE21B45872C3756 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 210A6C242BE4A92B02B28C82 /* Theme.swift */; };
@@ -54,6 +57,9 @@
 		A4B5C6D7E8F9A0B1C2D3E4F5 /* KeychainToken.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainToken.swift; sourceTree = "<group>"; };
 		E5A52CA7D02A4F94B999CB79 /* SecurityCrypto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityCrypto.swift; sourceTree = "<group>"; };
 		859ED7C456524549A8D972C2 /* ScreenCaptureGuard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenCaptureGuard.swift; sourceTree = "<group>"; };
+		E9F142D7F19C40AA9D979250 /* AdsAdminView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdsAdminView.swift; sourceTree = "<group>"; };
+		4C0C67C64D1243B5B86D0EE3 /* AdCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdCardView.swift; sourceTree = "<group>"; };
+		35A5B3241499406981784ED7 /* SponsorsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SponsorsView.swift; sourceTree = "<group>"; };
 		04E79371B638A230D288FFF4 /* QR.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QR.swift; sourceTree = "<group>"; };
 		058A03E383891F01D8C98F79 /* AttendanceViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttendanceViews.swift; sourceTree = "<group>"; };
 		0EE97BFD844CCC8B36A839B2 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
@@ -130,6 +136,9 @@
 				A4B5C6D7E8F9A0B1C2D3E4F5 /* KeychainToken.swift */,
 				E5A52CA7D02A4F94B999CB79 /* SecurityCrypto.swift */,
 				859ED7C456524549A8D972C2 /* ScreenCaptureGuard.swift */,
+				E9F142D7F19C40AA9D979250 /* AdsAdminView.swift */,
+				4C0C67C64D1243B5B86D0EE3 /* AdCardView.swift */,
+				35A5B3241499406981784ED7 /* SponsorsView.swift */,
 				9FA004E2A74F604E800AF96D /* RootTabView.swift */,
 				03F6A8F0D668095C63E8B6FB /* SearchView.swift */,
 				B307F49ECCE3FDDEDA049FB0 /* Session.swift */,
@@ -233,6 +242,9 @@
 				F3A4B5C6D7E8F9A0B1C2D3E4 /* KeychainToken.swift in Sources */,
 				7F53EA228DCE4ACD99536111 /* SecurityCrypto.swift in Sources */,
 				345ABDD6CD10464580A66B41 /* ScreenCaptureGuard.swift in Sources */,
+				207637F8E7F1498E9F01154D /* AdsAdminView.swift in Sources */,
+				3BF25F165B38451DBC892B4D /* AdCardView.swift in Sources */,
+				EB1015B219784C689D902741 /* SponsorsView.swift in Sources */,
 				FA01126EB34949D97B84EBA6 /* RootTabView.swift in Sources */,
 				D3DD6BF39D1565764B066752 /* SearchView.swift in Sources */,
 				FFC4D5E2561C66BA1D3705C8 /* Session.swift in Sources */,

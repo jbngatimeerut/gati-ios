@@ -39,10 +39,11 @@ struct SearchView: View {
                     chipRow
                     countRow
                     VStack(spacing: 12) {
-                        ForEach(shown) { m in
+                        ForEach(Array(shown.enumerated()), id: \.element.id) { i, m in
                             NavigationLink { MemberProfileView(slug: m.slug ?? "") } label: { MemberRow(item: m) }
                                 .buttonStyle(.plain)
                                 .simultaneousGesture(TapGesture().onEnded { recordMember(m) })
+                            if (i + 1) % 10 == 0 { AdCardView(slot: "DIRECTORY_INLINE") }
                         }
                     }
                     if shown.isEmpty && !loading {

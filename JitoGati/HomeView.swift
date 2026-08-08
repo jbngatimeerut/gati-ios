@@ -53,6 +53,7 @@ struct HomeView: View {
                         searchResultsList
                     } else {
                         recognitionCard
+                        AdCardView(slot: "HOME_HERO", chapterId: session.member?.chapterId)
                         inboxSection
                         eventSection
                     }

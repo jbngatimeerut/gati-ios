@@ -24,6 +24,7 @@ struct MyCardView: View {
                     if !specialties.isEmpty { specialtiesCard }
                     if !products.isEmpty { catalog }
                     LeadCallbackForm(slug: slug, ownerName: card?.name ?? session.member?.name, specialties: specialties)
+                    AdCardView(slot: "PROFILE_FOOTER")
                     Color.clear.frame(height: 90)
                 }
                 .padding(16)

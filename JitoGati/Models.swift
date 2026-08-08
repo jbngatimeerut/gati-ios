@@ -302,3 +302,26 @@ struct PremiumCategory: Codable, Identifiable {
 struct CreateCategoryReq: Codable { let chapterId: String?; let name: String; let priority: Int; let color: String }
 struct UpdateCategoryReq: Codable { let name: String?; let priority: Int?; let color: String?; let active: Bool? }
 struct SetCategoryPermissionReq: Codable { let enabled: Bool }
+
+// ===== Ads & sponsorship =====
+struct SponsorshipTier: Codable, Identifiable {
+    let id: String; let name: String; let priority: Int; let color: String; let active: Bool
+}
+struct Sponsor: Codable, Identifiable {
+    let id: String; let name: String; let contact: String?; let memberId: String?
+}
+struct AdCampaign: Codable, Identifiable {
+    let id: String; let sponsorId: String; let tierId: String?; let slot: String
+    let title: String; let imageUrl: String?; let targetUrl: String; let status: String
+    let startsAt: String?; let endsAt: String?; let impressions: Int; let clicks: Int
+    let sponsor: Sponsor?; let tier: SponsorshipTier?
+}
+struct SponsorGroup: Codable { let tier: String; let campaigns: [AdCampaign] }
+
+struct CreateTierReq: Codable { let chapterId: String?; let name: String; let priority: Int; let color: String }
+struct UpdateTierReq: Codable { let name: String?; let priority: Int?; let color: String?; let active: Bool? }
+struct CreateSponsorReq: Codable { let name: String; let contact: String?; let memberId: String? }
+struct CreateCampaignReq: Codable {
+    let tierId: String?; let chapterId: String?; let sponsorId: String; let slot: String
+    let title: String; let imageUrl: String?; let targetUrl: String; let startsAt: String?; let endsAt: String?
+}

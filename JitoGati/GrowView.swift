@@ -30,11 +30,12 @@ struct GrowView: View {
                             emptyState
                         } else {
                             VStack(spacing: 12) {
-                                ForEach(list) { p in
+                                ForEach(Array(list.enumerated()), id: \.element.id) { i, p in
                                     SetuRow(post: p,
                                             isClosed: filter == 1,
                                             canResolve: filter == 0 && p.memberId == session.member?.memberId,
                                             onChange: { Task { await load() } })
+                                    if (i + 1) % 10 == 0 { AdCardView(slot: "SETU_INLINE", chapterId: session.member?.chapterId) }
                                 }
                             }
                         }
